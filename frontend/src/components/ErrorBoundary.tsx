@@ -1,0 +1,3 @@
+import {Component,type ErrorInfo,type ReactNode} from 'react';
+type State={failed:boolean};
+export default class ErrorBoundary extends Component<{children:ReactNode},{failed:boolean}>{state:State={failed:false};static getDerivedStateFromError(){return {failed:true}}componentDidCatch(error:Error,info:ErrorInfo){console.error('ATMON UI error',error,info)}render(){if(this.state.failed)return <main className="empty-state wrap"><h2>Something interrupted this experiment.</h2><p>Reload the page to restart the learning experience.</p><button className="secondary-btn" onClick={()=>window.location.reload()}>Reload application</button></main>;return this.props.children}}

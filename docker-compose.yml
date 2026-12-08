@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: ["atmon_mongo:/data/db"]
+    ports: ["27017:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      DATABASE_NAME: atmon_science_lab
+      FRONTEND_URL: http://localhost:5173
+      CRAWLER_ENABLED: "true"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports: ["8000:8000"]
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["5173:80"]
+volumes:
+  atmon_mongo:
